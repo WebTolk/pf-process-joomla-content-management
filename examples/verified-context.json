@@ -1,0 +1,100 @@
+{
+  "schema_version": "1.0",
+  "context_id": "example-context",
+  "site_id": "example-site",
+  "joomla_version": "6.2.0",
+  "platforms": [
+    "platform.joomla"
+  ],
+  "subplatforms": {
+    "platform.joomla.com_content": "platform.joomla",
+    "platform.joomla.com_jshopping": "platform.joomla",
+    "platform.joomla.com_swjprojects": "platform.joomla"
+  },
+  "providers": [
+    "browser",
+    "joomla-rest"
+  ],
+  "packages": [
+    {
+      "id": "joomla.rest-api.documentation",
+      "version": "1.1.0"
+    },
+    {
+      "id": "joomla.rest-api.common",
+      "version": "1.1.0"
+    }
+  ],
+  "resources": [
+    {
+      "id": "joomla.rest-api.common:common-contract",
+      "version": "example",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "id": "joomla.rest-api.content:contract-6-2-0",
+      "version": "example",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "id": "site.example:com_content-content",
+      "version": "example",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "id": "site.example:com_content-data",
+      "version": "example",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "id": "site.example:com_content-processing",
+      "version": "example",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "id": "site.example:com_jshopping-content",
+      "version": "example",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "id": "site.example:com_jshopping-data",
+      "version": "example",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "id": "site.example:com_jshopping-processing",
+      "version": "example",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "id": "site.example:com_swjprojects-content",
+      "version": "example",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "id": "site.example:com_swjprojects-data",
+      "version": "example",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "id": "site.example:com_swjprojects-processing",
+      "version": "example",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "id": "site.example:html-policy",
+      "version": "example",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "id": "site.example:jshopping-webp-plugin",
+      "version": "example",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "id": "site.example:revars",
+      "version": "example",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ]
+}

@@ -1,0 +1,245 @@
+{
+  "schema_version": "1.0",
+  "site_id": "example-site",
+  "joomla_version": "6.2.0",
+  "joomla_platform_id": "platform.joomla",
+  "rules": {
+    "presentation": {
+      "html_policy_resource": "site.example:html-policy",
+      "allowed_css_classes": [
+        "row",
+        "col-md-6"
+      ],
+      "shortcodes": {
+        "revars": {
+          "knowledge_resource": "site.example:revars",
+          "syntax": "{revars key}",
+          "components": [
+            "com_content",
+            "com_jshopping",
+            "com_swjprojects"
+          ],
+          "contexts": [
+            "body"
+          ]
+        }
+      }
+    },
+    "media": {
+      "roles": {
+        "hero": {
+          "source_formats": [
+            "jpg",
+            "png",
+            "webp"
+          ],
+          "target_format": "webp",
+          "width": 1200,
+          "height": 800,
+          "aspect_ratio": [
+            3,
+            2
+          ],
+          "fit": "cover",
+          "allow_upscale": false,
+          "processing": {
+            "resize": {
+              "owner": "agent"
+            },
+            "crop": {
+              "owner": "agent"
+            },
+            "convert": {
+              "owner": "agent"
+            },
+            "optimize": {
+              "owner": "agent"
+            }
+          },
+          "storage_owner": "agent",
+          "filename_owner": "agent",
+          "folder_template": "images/{section}/{output_id}",
+          "filename_template": "{asset_id}.{format}",
+          "quality": 85
+        }
+      }
+    },
+    "transport_order": [
+      "mcp",
+      "rest",
+      "browser"
+    ]
+  },
+  "components": {
+    "com_content": {
+      "platform_id": "platform.joomla.com_content",
+      "knowledge": {
+        "site.example:com_content-data": "data",
+        "site.example:com_content-processing": "processing",
+        "site.example:com_content-content": "content"
+      },
+      "rules": {},
+      "transports": {
+        "browser": {
+          "operations": [
+            "discover",
+            "read",
+            "write",
+            "media",
+            "publish",
+            "verify"
+          ],
+          "provider_ref": "browser",
+          "knowledge_resources": [
+            "site.example:com_content-data"
+          ],
+          "enabled": true
+        },
+        "rest": {
+          "operations": [
+            "discover",
+            "read",
+            "write",
+            "publish",
+            "verify"
+          ],
+          "provider_ref": "joomla-rest",
+          "knowledge_resources": [
+            "joomla.rest-api.content:contract-6-2-0"
+          ],
+          "enabled": true
+        }
+      }
+    },
+    "com_jshopping": {
+      "platform_id": "platform.joomla.com_jshopping",
+      "knowledge": {
+        "site.example:com_jshopping-data": "data",
+        "site.example:com_jshopping-processing": "processing",
+        "site.example:com_jshopping-content": "content"
+      },
+      "rules": {
+        "media": {
+          "roles": {
+            "hero": {
+              "source_formats": [
+                "jpg"
+              ],
+              "processing": {
+                "convert": {
+                  "owner": "plugin",
+                  "knowledge_resource": "site.example:jshopping-webp-plugin"
+                }
+              },
+              "storage_owner": "component",
+              "filename_owner": "component",
+              "folder_template": {
+                "$remove": true
+              },
+              "filename_template": {
+                "$remove": true
+              }
+            }
+          }
+        }
+      },
+      "transports": {
+        "browser": {
+          "operations": [
+            "discover",
+            "read",
+            "write",
+            "media",
+            "publish",
+            "verify"
+          ],
+          "provider_ref": "browser",
+          "knowledge_resources": [
+            "site.example:com_jshopping-data"
+          ],
+          "enabled": true
+        }
+      }
+    },
+    "com_swjprojects": {
+      "platform_id": "platform.joomla.com_swjprojects",
+      "knowledge": {
+        "site.example:com_swjprojects-data": "data",
+        "site.example:com_swjprojects-processing": "processing",
+        "site.example:com_swjprojects-content": "content"
+      },
+      "rules": {},
+      "transports": {
+        "browser": {
+          "operations": [
+            "discover",
+            "read",
+            "write",
+            "media",
+            "publish",
+            "verify"
+          ],
+          "provider_ref": "browser",
+          "knowledge_resources": [
+            "site.example:com_swjprojects-data"
+          ],
+          "enabled": true
+        }
+      }
+    }
+  },
+  "sections": {
+    "blog": {
+      "component": "com_content",
+      "rules": {}
+    },
+    "contacts": {
+      "component": "com_content",
+      "rules": {
+        "presentation": {
+          "allowed_css_classes": [],
+          "shortcodes": {
+            "revars": {
+              "$remove": true
+            }
+          }
+        }
+      }
+    },
+    "buyers": {
+      "component": "com_content",
+      "rules": {}
+    },
+    "shop": {
+      "component": "com_jshopping",
+      "rules": {}
+    },
+    "projects": {
+      "component": "com_swjprojects",
+      "rules": {}
+    }
+  },
+  "job_override_keys": [
+    "media.roles.hero.width",
+    "media.roles.hero.height",
+    "media.roles.hero.aspect_ratio"
+  ],
+  "authorizations": {
+    "editorial-task": {
+      "components": [
+        "com_content",
+        "com_jshopping",
+        "com_swjprojects"
+      ],
+      "operations": [
+        "create",
+        "update"
+      ],
+      "modes": [
+        "draft",
+        "publish",
+        "preserve"
+      ]
+    }
+  }
+}

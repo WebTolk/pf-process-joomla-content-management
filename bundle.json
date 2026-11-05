@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "id": "processforge.official.joomla-content-management",
+  "version": "1.0.0-alpha.1",
+  "status": "candidate",
+  "process": "processes/joomla-content-management.yaml",
+  "knowledge_source": "https://github.com/WebTolk/pf-joomla-rest-api-knowledge",
+  "required_knowledge_packages": [
+    {
+      "id": "joomla.rest-api.documentation",
+      "constraint": ">=1.1.0 <2.0.0"
+    },
+    {
+      "id": "joomla.rest-api.common",
+      "constraint": ">=1.1.0 <2.0.0"
+    }
+  ],
+  "required_knowledge_resources": [
+    "joomla.rest-api.common:common-contract"
+  ],
+  "component_knowledge_selection": "project-profile.components[*].knowledge",
+  "native_pack_registration": "source_candidate_not_installed",
+  "native_manifest": "package.yaml"
+}

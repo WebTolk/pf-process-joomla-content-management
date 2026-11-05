@@ -1,0 +1,6 @@
+schema_version: 1
+routes:
+- id: manage-joomla-content
+  from_process: caller-process
+  to_process: joomla-content-management
+  mode: wait_for_result

@@ -1,0 +1,137 @@
+"""Validate this source pack against explicitly PF-resolved local schemas."""
+import argparse
+import hashlib
+import json
+import re
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+import yaml
+from jsonschema import Draft202012Validator
+from referencing import Registry, Resource
+
+from policy import resolve_policy, validate
+
+ROOT = Path(__file__).resolve().parents[1]
+KNOWLEDGE_SOURCE = 'https://github.com/WebTolk/pf-joomla-rest-api-knowledge'
+KNOWLEDGE_IDS = {'joomla.rest-api.documentation', 'joomla.rest-api.common'}
+
+
+def check(pf_schemas):
+    failures, schema_hashes = [], {}
+
+    def expect(condition, message):
+        if not condition:
+            failures.append(message)
+
+    registry = Registry()
+    for path in pf_schemas.glob('*.json'):
+        schema = json.loads(path.read_text(encoding='utf-8-sig'))
+        resource = Resource.from_contents(schema)
+        registry = registry.with_resource(path.as_uri(), resource)
+        if '$id' in schema:
+            registry = registry.with_resource(schema['$id'], resource)
+
+    def native(name, data):
+        path = pf_schemas / name
+        contents = path.read_bytes()
+        schema_hashes[name] = hashlib.sha256(contents).hexdigest()
+        validator = Draft202012Validator(json.loads(contents), registry=registry)
+        for error in validator.iter_errors(data):
+            failures.append(name + ': ' + '/'.join(map(str, error.path)) + ': ' + error.message)
+
+    pack = yaml.safe_load((ROOT / 'package.yaml').read_text(encoding='utf-8'))
+    process = yaml.safe_load((ROOT / 'processes/joomla-content-management.yaml').read_text(encoding='utf-8'))
+    bundle = json.loads((ROOT / 'bundle.json').read_text(encoding='utf-8'))
+    native('process-pack-manifest.schema.json', pack)
+    native('process-definition.schema.json', process)
+    native('process-route-map.schema.json', yaml.safe_load((ROOT / 'examples/process-route.yaml').read_text(encoding='utf-8')))
+    expect(pack['version'] == process['version'] == bundle['version'], 'Package, process and bundle versions differ')
+    expect(bool(re.fullmatch(r'1\.0\.0(?:-(?:alpha|dev)\.(?:0|[1-9][0-9]*))?', pack['version'])),
+           'Use 1.0.0-alpha.N or 1.0.0-dev.N before the first stable 1.0.0')
+    expect(KNOWLEDGE_IDS <= set(pack['dependencies']), 'Native pack lacks required Joomla knowledge dependencies')
+    expect(KNOWLEDGE_IDS <= set(process['required_packages']), 'Process lacks required Joomla knowledge packages')
+    dependencies = {item['id']: item['constraint'] for item in bundle['required_knowledge_packages']}
+    expect(all(dependencies.get(key) == '>=1.1.0 <2.0.0' for key in KNOWLEDGE_IDS), 'Knowledge version constraints differ')
+    expect(bundle['knowledge_source'] == KNOWLEDGE_SOURCE, 'Knowledge source differs from the official repository')
+    expect('joomla.rest-api.common:common-contract' in bundle['required_knowledge_resources'], 'Missing common-contract resource')
+    expect(not (ROOT / 'tools/plan.py').exists(), 'Use the policy validator; do not ship a local planner')
+
+    schemas = sorted((ROOT / 'schemas').glob('*.schema.json'))
+    expect(len(schemas) == 5, 'Expected five internal JSON contracts')
+    for path in schemas:
+        Draft202012Validator.check_schema(json.loads(path.read_text(encoding='utf-8')))
+    samples = []
+    for kind, filename in [('profile', 'site-profile.json'), ('request', 'request.json'), ('context', 'verified-context.json')]:
+        data = json.loads((ROOT / 'examples' / filename).read_text(encoding='utf-8'))
+        validate(kind, data)
+        samples.append(data)
+    expect(resolve_policy(*samples)['status'] == 'resolved', 'Synthetic inputs do not resolve')
+
+    def index(items, label):
+        ids = [item['id'] for item in items]
+        expect(len(ids) == len(set(ids)), 'Duplicate ' + label + ' ID')
+        return {item['id']: item for item in items}
+
+    stages = index(process['stages'], 'stage')
+    artifacts = index(process['artifact_definitions'], 'artifact')
+    gates = index(process['gates'], 'gate')
+    edges = {}
+    for sid, stage in stages.items():
+        outcomes = stage.get('outcomes', [])
+        index(outcomes, sid + ' outcome')
+        edges[sid] = {item['next_stage'] for item in outcomes if item.get('next_stage')}
+        expect(edges[sid] <= stages.keys(), 'Unknown branch destination in ' + sid)
+        for field in ('required_inputs', 'produced_artifacts'):
+            expect(set(stage.get(field, [])) <= artifacts.keys(), 'Unknown artifact in ' + sid + ':' + field)
+        for field in ('entry_gates', 'exit_gates'):
+            expect(set(stage.get(field, [])) <= gates.keys(), 'Unknown gate in ' + sid + ':' + field)
+    for gate in gates.values():
+        expect(set(gate.get('artifacts', [])) <= artifacts.keys(), 'Unknown gate artifact in ' + gate['id'])
+    expect(set(process.get('required_artifacts', [])) <= artifacts.keys(), 'Unknown final artifact')
+
+    def reachable(start):
+        visited, pending = set(), [start]
+        while pending:
+            node = pending.pop()
+            if node not in visited:
+                visited.add(node)
+                pending.extend(edges.get(node, ()))
+        return visited
+
+    expect(process['initial_stage'] in stages, 'Initial stage is absent')
+    expect(reachable(process['initial_stage']) == set(stages), 'Graph has unreachable stages')
+    expect(all('finish' in reachable(sid) for sid in stages), 'A stage cannot reach finish')
+
+    public_files = [ROOT / name for name in ('README.md', 'bundle.json', 'package.yaml', 'requirements.txt')]
+    for folder in ('docs', 'examples', 'prompts', 'processes', 'schemas', 'tests', 'tools'):
+        public_files.extend(path for path in (ROOT / folder).rglob('*') if path.is_file() and path.suffix in ('.md', '.json', '.yaml', '.py', '.txt'))
+    for path in public_files:
+        text = path.read_text(encoding='utf-8')
+        relative = path.relative_to(ROOT).as_posix()
+        expect(not re.search(r'(?i)\b[a-z]:[\\/]', text), 'Private absolute path in ' + relative)
+        if path.suffix != '.md':
+            continue
+        for target in re.findall(r'\[[^\]]*\]\(([^)]+)\)', text):
+            parsed = urlsplit(target)
+            if parsed.scheme or not parsed.path:
+                continue
+            resolved = (path.parent / unquote(parsed.path)).resolve()
+            expect(resolved.is_relative_to(ROOT) and resolved.exists(), 'Broken local link in ' + relative + ': ' + target)
+    return {'status': 'failed' if failures else 'passed', 'version': pack['version'],
+            'stages': len(stages), 'internal_schemas': len(schemas),
+            'knowledge_source': KNOWLEDGE_SOURCE, 'pf_schema_hashes': schema_hashes,
+            'failures': failures}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--pf-schemas', required=True, type=Path)
+    args = parser.parse_args()
+    result = check(args.pf_schemas.resolve())
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    return 0 if result['status'] == 'passed' else 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

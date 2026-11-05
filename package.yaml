@@ -1,0 +1,43 @@
+schema_version: 1
+kind: processforge.pack
+id: processforge.official.joomla-content-management
+name: Official Joomla Content Management Process Pack
+version: 1.0.0-alpha.1
+origin: official
+tier: bundled
+status: experimental
+production_ready: false
+bundled_with_distribution: true
+core_runtime_dependency: false
+description: Source candidate for promotion into the official PF distribution; not
+  installed or released by this source tree.
+activation:
+  active_by_default: false
+  available_by_default: true
+  profiles:
+  - joomla-content-management
+dependencies:
+- process-forge-core
+- joomla.rest-api.documentation
+- joomla.rest-api.common
+provides:
+  processes:
+  - joomla-content-management
+  capabilities:
+  - content_planning
+  - writing
+  - editorial_review
+  prompts:
+  - joomla-content-management-agent
+processes:
+- joomla-content-management
+stable_processes: []
+experimental_processes:
+- joomla-content-management
+internal_processes: []
+quality:
+  tested: true
+  release_smokes:
+  - test_policy
+  - test_contracts
+  live_site_validation: pending

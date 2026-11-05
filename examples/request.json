@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0",
+  "request_id": "example-request",
+  "site_id": "example-site",
+  "source": {
+    "kind": "pf_handoff",
+    "process_id": "source-production",
+    "run_id": "example-source-run",
+    "assignment_id": "example-source-assignment",
+    "context_id": "example-source-context",
+    "handoff_id": "example-handoff"
+  },
+  "idempotency_key": "example-source-run:edition-1",
+  "authorization_ref": "editorial-task",
+  "outputs": [
+    {
+      "output_id": "article",
+      "component": "com_content",
+      "section": "blog",
+      "operation": "create",
+      "publication_mode": "draft",
+      "content": {
+        "ref": "artifacts/article.html",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "media": [
+        {
+          "asset_id": "article-hero",
+          "role": "hero",
+          "source_format": "jpg",
+          "source": {
+            "ref": "artifacts/article.jpg",
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "alt": "Illustrative example"
+        }
+      ]
+    },
+    {
+      "output_id": "product",
+      "component": "com_jshopping",
+      "section": "shop",
+      "operation": "create",
+      "publication_mode": "draft",
+      "content": {
+        "ref": "artifacts/product.html",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "media": [
+        {
+          "asset_id": "product-hero",
+          "role": "hero",
+          "source_format": "jpg",
+          "source": {
+            "ref": "artifacts/product.jpg",
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "alt": "Illustrative example"
+        }
+      ]
+    },
+    {
+      "output_id": "project",
+      "component": "com_swjprojects",
+      "section": "projects",
+      "operation": "create",
+      "publication_mode": "draft",
+      "content": {
+        "ref": "artifacts/project.html",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "media": [
+        {
+          "asset_id": "project-hero",
+          "role": "hero",
+          "source_format": "jpg",
+          "source": {
+            "ref": "artifacts/project.jpg",
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "alt": "Illustrative example"
+        }
+      ]
+    }
+  ]
+}
