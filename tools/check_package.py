@@ -47,6 +47,7 @@ def check(pf_schemas):
     native('process-definition.schema.json', process)
     native('process-route-map.schema.json', yaml.safe_load((ROOT / 'examples/process-route.yaml').read_text(encoding='utf-8')))
     expect(pack['version'] == process['version'] == bundle['version'], 'Package, process and bundle versions differ')
+    expect(pack.get('type') == 'process_package', 'Native updater requires type: process_package in package.yaml')
     expect(bool(re.fullmatch(r'1\.0\.0(?:-(?:alpha|dev)\.(?:0|[1-9][0-9]*))?', pack['version'])),
            'Use 1.0.0-alpha.N or 1.0.0-dev.N before the first stable 1.0.0')
     expect(KNOWLEDGE_IDS <= set(pack['dependencies']), 'Native pack lacks required Joomla knowledge dependencies')

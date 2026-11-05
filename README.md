@@ -1,6 +1,6 @@
 # Joomla Content Management для ProcessForge
 
-Универсальный процесс `joomla-content-management` версии 1.0.0-alpha.1 с целевым
+Универсальный процесс `joomla-content-management` версии 1.0.0-alpha.2 с целевым
 первым стабильным релизом 1.0.0. Это исходный
 кандидат официального пакета PF со статусом `experimental`: его ещё не включили
 в дистрибутив и не проверяли публикацией на живом сайте.
@@ -39,6 +39,7 @@
 - [Инструкция агенту](prompts/joomla-content-management-agent.md) и [описание процесса](docs/processes/joomla-content-management.md).
 - [Настройка проекта](docs/project-onboarding.md) — какие сведения запросить и закрепить в PF.
 - [Интеграция](docs/integration.md) — самостоятельный запуск, дочерний процесс, будущие расписания.
+- [Установка и обновление](docs/install-update-testing.md) — нативный smoke и выявленные ограничения PF.
 - [Сравнение с joomlaportal.ru](docs/joomlaportal-audit.md).
 - [История изменений](docs/CHANGELOG.md) и [происхождение пакета](docs/NOTICE.md).
 - `schemas/` — вход, профиль сайта, разрешённый контекст, правила и результат.

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "processforge.official.joomla-content-management",
-  "version": "1.0.0-alpha.1",
+  "version": "1.0.0-alpha.2",
   "status": "candidate",
   "process": "processes/joomla-content-management.yaml",
   "knowledge_source": "https://github.com/WebTolk/pf-joomla-rest-api-knowledge",

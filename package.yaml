@@ -1,8 +1,9 @@
 schema_version: 1
 kind: processforge.pack
+type: process_package
 id: processforge.official.joomla-content-management
 name: Official Joomla Content Management Process Pack
-version: 1.0.0-alpha.1
+version: 1.0.0-alpha.2
 origin: official
 tier: bundled
 status: experimental
