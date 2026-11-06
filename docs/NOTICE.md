@@ -1,6 +1,6 @@
 # Происхождение пакета
 
-Joomla Content Management — исходный кандидат универсального процесса
+Joomla Content Management — пакет исходников универсального процесса
 ProcessForge, развивающий проектный процесс joomla-content-management сайта
 joomlaportal.ru. Правила конкретных сайтов не являются defaults этого пакета.
 

@@ -1,8 +1,8 @@
 schema_version: 1
 id: joomla-content-management
 name: Joomla Content Management
-version: 1.0.0-alpha.2
-status: experimental
+version: 1.0.0
+status: active
 description: Reusable Joomla content management with project-defined component knowledge,
   rules, transports and formal PF handoffs.
 required_capabilities:
@@ -956,7 +956,7 @@ evolution_policy:
   requires_approval:
   - change_publication_criteria
 catalog:
-  classification: PUBLIC_EXPERIMENTAL
+  classification: PUBLIC_STABLE
   public_surface: true
   strict_contract: true
 public_surface: true

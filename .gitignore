@@ -18,3 +18,4 @@
 .pf/tmp/
 __pycache__/
 .venv/
+/.playwright-mcp/

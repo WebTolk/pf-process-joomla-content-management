@@ -3,15 +3,15 @@ kind: processforge.pack
 type: process_package
 id: processforge.official.joomla-content-management
 name: Official Joomla Content Management Process Pack
-version: 1.0.0-alpha.2
+version: 1.0.0
 origin: official
 tier: bundled
-status: experimental
+status: stable
 production_ready: false
 bundled_with_distribution: true
 core_runtime_dependency: false
-description: Source candidate for promotion into the official PF distribution; not
-  installed or released by this source tree.
+description: Versioned source release for the official Joomla content management
+  process pack; registration and activation belong to the receiving PF workplace.
 activation:
   active_by_default: false
   available_by_default: true
@@ -32,13 +32,16 @@ provides:
   - joomla-content-management-agent
 processes:
 - joomla-content-management
-stable_processes: []
-experimental_processes:
+stable_processes:
 - joomla-content-management
+experimental_processes: []
 internal_processes: []
 quality:
   tested: true
   release_smokes:
   - test_policy
   - test_contracts
-  live_site_validation: pending
+  live_site_validation: passed_local_e2e
+  validation_report: docs/e2e-testing.md
+  native_installation_validation: pending
+  native_handoff_validation: pending
