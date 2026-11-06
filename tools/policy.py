@@ -3,12 +3,13 @@ import argparse
 import copy
 import hashlib
 import json
+import re
 from pathlib import Path, PurePosixPath
 
+import yaml
 from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parents[1]
-COMMON = {'joomla.rest-api.common:common-contract'}
 
 
 class Blocked(ValueError):
@@ -110,7 +111,7 @@ def validate_result(result, request=None):
     return result
 
 
-def resolve_policy(profile, request, context, ledger=None):
+def resolve_policy(profile, request, context, ledger=None, *, requirements=None):
     """context must be produced from verified PF resolution by the invoking agent."""
     result = dict(schema_version='1.0', request_id=request.get('request_id', ''), status='blocked', outputs=[], issues=[])
     try:
@@ -124,11 +125,26 @@ def resolve_policy(profile, request, context, ledger=None):
         resources = {x['id']: x for x in context['resources']}
         packages = {x['id']: x['version'] for x in context['packages']}
         require(len(resources) == len(context['resources']) and len(packages) == len(context['packages']), 'duplicate_binding', 'context', 'Context resource and package IDs must be unique')
-        for package in ('joomla.rest-api.documentation', 'joomla.rest-api.common'):
+        if requirements is None:
+            declaration = yaml.safe_load((ROOT / 'processes/joomla-content-management.yaml').read_text(encoding='utf-8'))
+            requirements = declaration['parameters']['joomla_content_management']['dependencies']
+        validate('dependencies', requirements)
+        dependencies = requirements['knowledge_packages']
+        for dependency in dependencies:
+            package, constraint = dependency['id'], dependency['constraint']
             version = packages.get(package, '')
             parts = version.split('.')
-            require(len(parts) == 3 and all(x.isdigit() for x in parts) and (1, 1, 0) <= tuple(map(int, parts)) < (2, 0, 0), 'dependency_missing', package, 'Required knowledge package version is >=1.1.0 <2.0.0')
-        require(COMMON <= resources.keys(), 'knowledge_missing', 'common', 'Resolve Joomla common-contract through PF')
+            lower, upper = constraint.split()
+            require(bool(re.fullmatch(r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)', version))
+                    and tuple(map(int, lower[2:].split('.'))) <= tuple(map(int, parts)) < tuple(map(int, upper[1:].split('.'))),
+                    'dependency_missing', package, 'Required knowledge package version is ' + constraint)
+        base_resources = {item['id'] for item in requirements['knowledge_resources']}
+        require(base_resources <= resources.keys(), 'knowledge_missing', 'dependencies',
+                'Resolve required process resources through PF: ' + ', '.join(sorted(base_resources - resources.keys())))
+        for dependency in requirements['knowledge_resources']:
+            if dependency.get('version') == 'deployed_joomla':
+                require(resources[dependency['id']]['version'] == context['joomla_version'],
+                        'knowledge_version_mismatch', dependency['id'], 'Select the deployed Joomla resource version')
         seen = set()
         paths = set()
         for output in request['outputs']:
@@ -139,7 +155,7 @@ def resolve_policy(profile, request, context, ledger=None):
             require(cid in profile['components'], 'component_missing', cid, 'Register the component as a Joomla subplatform and bind knowledge')
             component = profile['components'][cid]
             require(context['subplatforms'].get(component['platform_id']) == profile['joomla_platform_id'], 'subplatform_missing', cid, 'Component must be bound as a Joomla subplatform in PF')
-            required = set(component['knowledge']) | COMMON
+            required = set(component['knowledge']) | base_resources
             require(required <= resources.keys(), 'knowledge_missing', cid, 'Missing pinned component resources: ' + ', '.join(sorted(required - resources.keys())))
             require({'data', 'processing', 'content'} <= set(component['knowledge'].values()), 'knowledge_roles_missing', cid, 'Declare data/form, processing and content knowledge')
             rules, provenance = {}, {}
@@ -238,9 +254,14 @@ def main():
     for key in ('profile', 'request', 'context'):
         parser.add_argument('--' + key, required=True, type=Path)
     parser.add_argument('--ledger', type=Path)
+    parser.add_argument('--capsule', type=Path, help='Verified immutable Work capsule with pinned dependency parameters')
     args = parser.parse_args()
     read = lambda p: json.loads(p.read_text(encoding='utf-8'))
-    result = resolve_policy(read(args.profile), read(args.request), read(args.context), read(args.ledger) if args.ledger else None)
+    pinned = None
+    if args.capsule:
+        capsule = yaml.safe_load(args.capsule.read_text(encoding='utf-8-sig'))
+        pinned = capsule['execution_contract']['parameters']['joomla_content_management']['dependencies']
+    result = resolve_policy(read(args.profile), read(args.request), read(args.context), read(args.ledger) if args.ledger else None, requirements=pinned)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0 if result['status'] == 'resolved' else 2
 

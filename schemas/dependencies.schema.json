@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Joomla process dependency declarations / Требования зависимостей процесса Joomla",
+  "type": "object",
+  "required": ["schema_version", "knowledge_packages", "knowledge_resources", "component_package_constraint", "core_components"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "knowledge_packages": {
+      "type": "array", "minItems": 2,
+      "items": {"$ref": "#/$defs/package"}
+    },
+    "knowledge_resources": {
+      "type": "array", "minItems": 2,
+      "items": {
+        "type": "object", "required": ["id"], "additionalProperties": false,
+        "properties": {"id": {"type": "string", "minLength": 1}, "version": {"const": "deployed_joomla"}}
+      }
+    },
+    "component_package_constraint": {"$ref": "#/$defs/constraint"},
+    "core_components": {
+      "type": "object", "additionalProperties": false,
+      "required": ["selection", "bootstrap_components", "operator_exclusions", "catalog"],
+      "properties": {
+        "selection": {"const": "all_verified_core"},
+        "bootstrap_components": {"type": "array", "uniqueItems": true, "minItems": 3, "items": {"type": "string", "pattern": "^com_[a-z0-9_]+$"}},
+        "operator_exclusions": {"const": true},
+        "catalog": {
+          "type": "array", "minItems": 3,
+          "items": {
+            "type": "object", "required": ["id", "platform_id"], "additionalProperties": false,
+            "properties": {
+              "id": {"type": "string", "pattern": "^com_[a-z0-9_]+$"},
+              "platform_id": {"type": "string", "minLength": 1},
+              "knowledge_package": {"type": "string", "minLength": 1}
+            }
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "constraint": {"type": "string", "pattern": "^>=[0-9]+\\.[0-9]+\\.[0-9]+ <[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "package": {
+      "type": "object", "required": ["id", "constraint"], "additionalProperties": false,
+      "properties": {"id": {"type": "string", "minLength": 1}, "constraint": {"$ref": "#/$defs/constraint"}}
+    }
+  }
+}

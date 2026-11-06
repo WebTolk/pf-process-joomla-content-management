@@ -18,6 +18,34 @@ exact version-matched component knowledge and jsonschema/yaml imports in the
 actual validator interpreter. Article image uploads require com_content and
 com_media; module work requires com_modules.
 
+Read the machine requirements from the pinned process parameters namespace
+`joomla_content_management.dependencies` (see [dependency startup](../docs/dependencies.md)).
+The pack dependencies and process required_packages identify mandatory knowledge;
+the parameters declare their compatible versions, resources and core component
+platform/package IDs. Run tools/check_dependencies.py on a verified PF projection
+with --capsule pointing to this Work's verified immutable capsule. Use --capsule
+with tools/policy.py too; do not substitute updated catalog requirements for a pin.
+Check the full verified core inventory during onboarding, retaining authorized
+operator exclusions; the bootstrap trio is only a minimum discovery list.
+Resolve each reported gap through PF: reuse selected inherited resources, bind
+installed compatible packages, install absent ones, or update incompatible ones
+when authorized. If setup is unavailable, report exact IDs, constraints and the
+required operator action. Refresh and verify resource delivery in a new governed
+context before dependent work. A successful dependency check grants no access.
+
+Читайте машинные требования из параметров закреплённого процесса
+`joomla_content_management.dependencies`: ID пакетов, допустимые версии, ресурсы
+и соответствия компонентных платформ. Выполните tools/check_dependencies.py
+по проверенной проекции PF с --capsule этой проверенной неизменяемой капсулы Work.
+Передайте её также tools/policy.py; обновление каталога не меняет требования Work.
+При онбординге проверьте весь подтверждённый состав
+ядра с исключениями оператора; начальная тройка не заменяет полный список.
+Повторно используйте унаследованные привязки. Совместимый установленный пакет
+подключите, отсутствующий установите, несовместимый обновите штатными средствами
+PF при имеющихся полномочиях. Иначе сообщите точные ID, версии и действие для
+оператора. Обновите контекст и проверьте выдачу ресурсов в новом governed Work
+перед зависимой работой. Проверка зависимостей не предоставляет разрешений.
+
 Evaluate PF's effective resolved context and provenance. Specializations,
 platform inheritance and project configuration may supply the same platforms,
 packages and tools. Reuse a valid existing binding; never demand a duplicate

@@ -27,6 +27,11 @@
   ],
   "resources": [
     {
+      "id": "joomla.rest-api.documentation:rest-api-docs",
+      "version": "6.2.0",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
       "id": "joomla.rest-api.common:common-contract",
       "version": "example",
       "sha256": "0000000000000000000000000000000000000000000000000000000000000000"

@@ -17,6 +17,7 @@
     }
   ],
   "required_knowledge_resources": [
+    "joomla.rest-api.documentation:rest-api-docs",
     "joomla.rest-api.common:common-contract"
   ],
   "component_knowledge_selection": "project-profile.components[*].knowledge",

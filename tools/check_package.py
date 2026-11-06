@@ -11,6 +11,7 @@ from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
 from policy import resolve_policy, validate
+from check_dependencies import load_requirements
 
 ROOT = Path(__file__).resolve().parents[1]
 KNOWLEDGE_SOURCE = 'https://github.com/WebTolk/pf-joomla-rest-api-knowledge'
@@ -77,10 +78,19 @@ def check(pf_schemas):
     expect(all(dependencies.get(key) == '>=1.1.0 <2.0.0' for key in KNOWLEDGE_IDS), 'Knowledge version constraints differ')
     expect(bundle['knowledge_source'] == KNOWLEDGE_SOURCE, 'Knowledge source differs from the official repository')
     expect('joomla.rest-api.common:common-contract' in bundle['required_knowledge_resources'], 'Missing common-contract resource')
+    declared = load_requirements()
+    expect({item['id']: item['constraint'] for item in declared['knowledge_packages']} == dependencies,
+           'Pinned process dependency constraints differ from updater bundle dependencies')
+    expect(set(dependencies) <= set(process['required_packages']) & set(pack['dependencies']),
+           'Versioned requirements must also be native process/pack dependency IDs')
+    expect(set(bundle['required_knowledge_resources']) == {item['id'] for item in declared['knowledge_resources']},
+           'Bundle resources differ from declared process requirements')
+    expect({'com_content', 'com_media', 'com_modules'} <= set(declared['core_components']['bootstrap_components']),
+           'Core bootstrap must include content, media and modules')
     expect(not (ROOT / 'tools/plan.py').exists(), 'Use the policy validator; do not ship a local planner')
 
     schemas = sorted((ROOT / 'schemas').glob('*.schema.json'))
-    expect(len(schemas) == 5, 'Expected five internal JSON contracts')
+    expect(len(schemas) == 6, 'Expected six internal JSON contracts')
     for path in schemas:
         Draft202012Validator.check_schema(json.loads(path.read_text(encoding='utf-8')))
     samples = []
