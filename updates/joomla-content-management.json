@@ -56,8 +56,8 @@
               "type": "process_package",
               "format": "zip",
               "url": "https://github.com/WebTolk/pf-process-joomla-content-management/releases/download/v1.0.0/pf-joomla-content-management-1.0.0.zip",
-              "sha256": "ea01cf4df02be0f7d7e565fcc0b745e4c1fb68b59e542fe6f4cc0dafdf2b0d3a",
-              "size": 80586
+              "sha256": "21e40095f59bfeab8757821d31eeada7fb976a59a948277c34e6ad3314c9598b",
+              "size": 94322
             }
           ],
           "changes": [
