@@ -2,6 +2,7 @@
   "schema_version": 1,
   "id": "processforge.official.joomla-content-management",
   "version": "1.0.0",
+  "released_at": "2026-11-06T07:35:00Z",
   "status": "released",
   "process": "processes/joomla-content-management.yaml",
   "knowledge_source": "https://github.com/WebTolk/pf-joomla-rest-api-knowledge",

@@ -45,3 +45,24 @@ quality:
   validation_report: docs/e2e-testing.md
   native_installation_validation: pending
   native_handoff_validation: pending
+update_sites:
+- id: webtolk-joomla-content-stable
+  enabled: true
+  manifest_url: https://raw.githubusercontent.com/WebTolk/pf-process-joomla-content-management/main/updates/joomla-content-management.json
+  changelog_url: https://raw.githubusercontent.com/WebTolk/pf-process-joomla-content-management/main/docs/CHANGELOG.md
+  channel: stable
+  priority: 10
+  trust:
+    require_https: true
+    require_sha256: true
+    allow_unsigned: true
+    signature_required: false
+  policy:
+    check_interval_hours: 24
+    auto_check: true
+    auto_stage: false
+    auto_apply: false
+    notify_operator: true
+    allow_stage: true
+    allow_apply: true
+    backup_before_apply: true

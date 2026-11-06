@@ -15,6 +15,8 @@ from policy import resolve_policy, validate
 ROOT = Path(__file__).resolve().parents[1]
 KNOWLEDGE_SOURCE = 'https://github.com/WebTolk/pf-joomla-rest-api-knowledge'
 KNOWLEDGE_IDS = {'joomla.rest-api.documentation', 'joomla.rest-api.common'}
+REPOSITORY = 'WebTolk/pf-process-joomla-content-management'
+UPDATE_MANIFEST = 'updates/joomla-content-management.json'
 
 
 def check(pf_schemas):
@@ -48,6 +50,25 @@ def check(pf_schemas):
     native('process-route-map.schema.json', yaml.safe_load((ROOT / 'examples/process-route.yaml').read_text(encoding='utf-8')))
     expect(pack['version'] == process['version'] == bundle['version'], 'Package, process and bundle versions differ')
     expect(pack.get('type') == 'process_package', 'Native updater requires type: process_package in package.yaml')
+    sites = pack.get('update_sites', [])
+    expect(len(sites) == 1, 'Declare exactly one stable update site')
+    if len(sites) == 1:
+        site = sites[0]
+        raw = 'https://raw.githubusercontent.com/' + REPOSITORY + '/main/'
+        expect(site.get('manifest_url') == raw + UPDATE_MANIFEST, 'Update manifest URL differs from repository feed')
+        expect(site.get('changelog_url') == raw + 'docs/CHANGELOG.md', 'Update changelog URL differs')
+        expect(site.get('enabled') is True and site.get('channel') == 'stable', 'Enable the stable update channel')
+        trust, policy = site.get('trust', {}), site.get('policy', {})
+        expect(trust.get('require_https') is True and trust.get('require_sha256') is True, 'Updates require HTTPS and SHA256')
+        expect(policy.get('auto_check') is True and policy.get('auto_apply') is False,
+               'Check updates without automatically applying them')
+        expect('install_path' not in policy, 'Install paths belong to the receiving workplace')
+    feed_path = ROOT / UPDATE_MANIFEST
+    if feed_path.exists():
+        feed = json.loads(feed_path.read_text(encoding='utf-8'))
+        native('normalized-update-manifest.schema.json', feed)
+        expect(any(s.get('id') == pack['id'] and s.get('type') == 'process_package' for s in feed.get('subjects', [])),
+               'Update feed must identify this process_package')
     expect(bool(re.fullmatch(r'1\.0\.0(?:-(?:alpha|dev)\.(?:0|[1-9][0-9]*))?', pack['version'])),
            'Use 1.0.0-alpha.N or 1.0.0-dev.N before the first stable 1.0.0')
     expect(KNOWLEDGE_IDS <= set(pack['dependencies']), 'Native pack lacks required Joomla knowledge dependencies')
