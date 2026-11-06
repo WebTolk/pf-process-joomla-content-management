@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "product": {
+    "id": "processforge.official.joomla-content-management"
+  },
+  "generated_at": "2026-11-06T07:35:00Z",
+  "channels": {
+    "stable": {
+      "latest": "1.0.0"
+    }
+  },
+  "subjects": [
+    {
+      "type": "process_package",
+      "id": "processforge.official.joomla-content-management",
+      "name": "Joomla Content Management",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "channels": [
+            "stable"
+          ],
+          "stability": "stable",
+          "prerelease": false,
+          "released_at": "2026-11-06T07:35:00Z",
+          "yanked": false,
+          "source": {
+            "provider": "github",
+            "repository": "WebTolk/pf-process-joomla-content-management",
+            "ref": "v1.0.0"
+          },
+          "release": {
+            "changelog_url": "https://raw.githubusercontent.com/WebTolk/pf-process-joomla-content-management/v1.0.0/docs/CHANGELOG.md"
+          },
+          "compatibility": {
+            "tested_processforge": "1.3.0-alpha1",
+            "requires_contracts": [
+              "normalized-update-manifest-v1",
+              "process-package-zip"
+            ]
+          },
+          "dependencies": [
+            {
+              "type": "knowledge_package",
+              "id": "joomla.rest-api.documentation",
+              "version": ">=1.1.0 <2.0.0"
+            },
+            {
+              "type": "knowledge_package",
+              "id": "joomla.rest-api.common",
+              "version": ">=1.1.0 <2.0.0"
+            }
+          ],
+          "artifacts": [
+            {
+              "type": "process_package",
+              "format": "zip",
+              "url": "https://github.com/WebTolk/pf-process-joomla-content-management/releases/download/v1.0.0/pf-joomla-content-management-1.0.0.zip",
+              "sha256": "15eb5ba8b142dd2e620e5ca99aed5c7af1b554eb5f84cfa4883ca35a98af0ebf",
+              "size": 76284
+            }
+          ],
+          "changes": [
+            {
+              "breaking": false,
+              "summary": "Joomla content management 1.0.0 with native PF update-site metadata and verified release payload."
+            }
+          ],
+          "migration": {
+            "required": false
+          }
+        }
+      ]
+    }
+  ]
+}
