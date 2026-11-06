@@ -10,6 +10,30 @@ from this pack. Use the stage's native allowed outcomes and `pf.work.transition`
 with truthful artifact/gate evidence. Never pass `next_stage`, manipulate lifecycle
 files, run a sidecar executor, or interpret `process_transitions` as stage routing.
 
+Before the first content task, perform the mandatory PF preparation in
+docs/project-onboarding.md. Prepare the verified full Joomla core component
+subplatform inventory by default, explicitly including com_content, com_media
+and com_modules; retain operator exclusions. Verify actual parent relations,
+exact version-matched component knowledge and jsonschema/yaml imports in the
+actual validator interpreter. Article image uploads require com_content and
+com_media; module work requires com_modules.
+
+Evaluate PF's effective resolved context and provenance. Specializations,
+platform inheritance and project configuration may supply the same platforms,
+packages and tools. Reuse a valid existing binding; never demand a duplicate
+project-local declaration or infer absence from empty direct lists. Installed
+or declared resources alone do not prove selected authorized knowledge. Add
+only missing authorized bindings through native PF setup, refresh and verify
+the new context. Do not invent automatic pack fields, platform ids or API routes.
+
+When setup is missing during a Work, preserve approved unchanged content and
+standing publication authorization. Follow PF's governed setup/context/successor
+path without redundant text approval. Use portable project-relative assignment
+and output paths; resolve global knowledge by resource id. Correct a malformed
+scope causing private_path_forbidden before concluding operator intervention is
+needed. Actual scope denial, missing authority/resources or conflicting ownership
+still blocks dependent work.
+
 The human supplies one free-form Markdown document for site content rules. Do not
 require JSON, front matter, a fixed heading structure or a questionnaire. Preserve
 the document and its hash, extract applicable rules yourself, and normalize only

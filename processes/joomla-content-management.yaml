@@ -96,7 +96,15 @@ stages:
     next_stage: compose-result
 - id: interactive-brief
   title: Complete operator brief
-  description: Gather missing project profile and request fields using docs/project-onboarding.md.
+  description: First perform mandatory project preparation using docs/project-onboarding.md.
+    Prepare the verified full Joomla core component subplatform inventory by default,
+    explicitly including com_content, com_media and com_modules; retain operator
+    exclusions. Check the effective PF context and accept valid bindings supplied
+    by specializations, platform inheritance or project configuration without
+    duplicate local declarations. Verify exact knowledge and jsonschema/yaml in the
+    actual validator interpreter. Add only missing authorized bindings through
+    governed setup and context/successor operations, retaining approval of unchanged
+    content and standing publication authorization. Gather missing profile and request fields.
     Accept one free-form Markdown document from the human; do not require JSON or
     a fixed template. Preserve its bytes/hash and normalize rules as internal data,
     with source fragments, applicability and override reasoning in input-report.
@@ -186,7 +194,12 @@ stages:
     never infer com_content. Missing configuration yields needs_input interactively
     or a structured blocked result unattended. A new component or knowledge binding
     requires a fresh project context and governed successor; do not modify an active
-    capsule. Write context-report with exact PF provenance and a context.schema.json
+    capsule. Check effective context provenance including specialization and inherited
+    bindings; empty direct project lists do not establish absence. Article image
+    uploads require com_content and com_media subplatforms and exact knowledge;
+    module operations require com_modules. Verify the onboarding inventory,
+    operator exclusions and validator imports. Preserve approved unchanged content
+    when authorized missing setup requires a governed successor. Write context-report with exact PF provenance and a context.schema.json
     projection. Every target component must be a Joomla subplatform with data/forms,
     processing and content knowledge. Validate the mandatory common/documentation
     packages and dynamically selected component/plugin/transport resources. ready
